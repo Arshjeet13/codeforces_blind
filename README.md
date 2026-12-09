@@ -2,7 +2,7 @@
 
 Codeforces is where I do a lot of my practice. There is a huge archive of problems, and new rounds come out all the time.
 
-While practicing, I don't want the contest or the problem letter to affect my mindset. I get a little scared when I see a Div. 1 C, but if I see a Div. 2 B I feel like I should be able to do it easily. So I used claude to build this chrome
+While practicing, I don't want the contest or the problem letter to affect my mindset. So I used claude to build this chrome
 extension that opens a random problem I haven't solved, on the normal Codeforces site, with the letter
 and the contest hidden. When I get AC, it shows me what the problem was.
 
