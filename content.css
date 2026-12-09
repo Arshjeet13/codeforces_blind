@@ -1,0 +1,20 @@
+.cb-hidden { display: none !important; }
+
+html.cb-edlock body > *:not(.cb-lockmsg) { display: none !important; }
+html:not(.cb-edlock) .cb-lockmsg { display: none; }
+.cb-lockmsg { margin: 80px auto; max-width: 560px; padding: 24px; text-align: center;
+  font-size: 16px; border: 1px solid #ccc; border-radius: 6px; background: #fafafa; }
+
+.cb-widget { position: fixed; left: 8px; bottom: 8px; z-index: 9999; font-size: 12px;
+  background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 3px 6px; opacity: .8; }
+.cb-widget:hover { opacity: 1; }
+.cb-widget button { font-size: 11px; padding: 0 5px; margin-left: 2px; }
+.cb-status { color: #777; }
+
+.cb-banner { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid #5cb85c; border-radius: 4px;
+  background: #f3fbf3; font-size: 14px; }
+.cb-banner a { margin-left: 2px; }
+.cb-banner textarea { display: block; width: 100%; margin-top: 8px; min-height: 48px; font-size: 13px; }
+.cb-close { float: right; border: none; background: none; font-size: 18px; line-height: 1; cursor: pointer; }
+.cb-banner, .cb-widget, .cb-lockmsg { color: #222; text-align: left; }
+.cb-banner textarea { box-sizing: border-box; }

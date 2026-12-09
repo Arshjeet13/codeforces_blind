@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Codeforces Blind Practice",
+  "version": "1.0.0",
+  "description": "Opens a random unsolved Codeforces problem with its letter, contest, rating and tags hidden.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://codeforces.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Codeforces Blind Practice" },
+  "content_scripts": [
+    {
+      "matches": ["https://codeforces.com/*"],
+      "js": ["lib/core.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    }
+  ]
+}

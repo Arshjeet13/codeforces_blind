@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="idle">
+    <button id="next" class="big">Next blind problem</button>
+  </div>
+  <div id="busy" hidden>
+    <button id="return" class="big">Return to current problem</button>
+    <button id="giveup">Give up and reveal</button>
+  </div>
+  <p id="msg"></p>
+
+  <fieldset>
+    <legend>Filters (leave empty for any)</legend>
+    <div>Rating</div>
+    <div class="line">
+      <input id="ratingMin" type="number" min="800" max="3500" step="100" placeholder="min"> to
+      <input id="ratingMax" type="number" min="800" max="3500" step="100" placeholder="max">
+    </div>
+    <label class="small"><input id="includeUnrated" type="checkbox"> With a rating set, also include new problems that have no rating yet</label>
+    <div>Letters</div>
+    <div id="letters" class="grid letters"></div>
+    <div>Division</div>
+    <div id="divisions" class="grid divisions"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Settings</legend>
+    <label>Codeforces handle <input id="handle" type="text" spellcheck="false"></label>
+    <label>Thinking timer (minutes, 0 = off) <input id="timerMin" type="number" min="0" step="1"></label>
+  </fieldset>
+
+  <button id="export">Export notes</button>
+  <p id="history" class="small"></p>
+
+  <script src="lib/core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
