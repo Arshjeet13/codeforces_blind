@@ -53,9 +53,35 @@ You need Google Chrome and a Codeforces account. There is nothing to build.
 | Division | any | Div. 1, Div. 2, Div. 3, Div. 4, Div. 1 + Div. 2, Educational |
 | Codeforces handle | detected | Used to look up which problems you have solved |
 | Thinking timer | 75 minutes | Locks the announcement and editorial until it ends. With 0 they stay locked until you reveal |
+| Google Sheet web app URL | empty | Optional. Logs every AC and its note to a Google Sheet (see below) |
 
 Changing the timer affects the next problem, not the current one. The narrower your filters, the less
 blind it is: if you only allow 1800-rated Ds, you already know what you are getting.
+
+## Logging solves to a Google Sheet (optional)
+
+After each AC the extension adds a row to the first tab of your sheet, in these columns:
+
+| Date | Problem | Problem Link | Solved on your own | Learnings | General ideas |
+| --- | --- | --- | --- | --- | --- |
+| date of the AC | `codeforces` | link (filled green) | `Yes` | your note | left for you |
+
+When you edit the note, only that problem's Learnings cell is updated, so anything you change by hand
+stays. Problems you gave up on are not logged. Solves from before you set this up are uploaded the first
+time. The [AtCoder version](https://github.com/Arshjeet13/atcoder_blind) can log to the same sheet
+with the same web app URL. If your sheet uses different columns, change the `appendRow` line in `sheets/Code.gs`.
+
+1. Open (or create) the Google Sheet. A header row is added if its first tab is empty.
+2. Click **Extensions → Apps Script**. Delete what is there, paste in [`sheets/Code.gs`](sheets/Code.gs) and save.
+3. Click **Deploy → New deployment**. Under **Select type** (the gear) choose **Web app**. Set
+   **Execute as** to **Me** and **Who has access** to **Anyone**, then click **Deploy**.
+4. Google asks you to authorize the script. It says the app is unverified, because you wrote it:
+   click **Advanced → Go to (project name)** and allow it. The script can only edit this spreadsheet.
+5. Copy the **Web app URL** (it ends in `/exec`) and paste it into the extension popup.
+
+Keep that URL private: anyone who has it can add rows to your sheet. If it leaks, archive the deployment
+(**Deploy → Manage deployments**) and make a new one. If an upload fails, the popup says why and it
+retries the next time you solve a problem or edit a note.
 
 ## How problems are chosen
 
@@ -78,7 +104,7 @@ blind it is: if you only allow 1800-rated Ds, you already know what you are gett
 - The contest's own pages, like its dashboard and standings, are not changed and can give it away.
   Hovering over a submission ID also shows the contest number in the link.
 - This hides things from accidental glances. It does not try to stop you from looking them up.
-- Settings, notes and results stay in your browser. The extension only talks to codeforces.com.
+- Settings, notes and results stay in your browser, unless you set up the Google Sheet. Apart from that sheet, the extension only talks to codeforces.com.
 
 ## Development
 

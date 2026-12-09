@@ -276,6 +276,7 @@
       box.remove();
     };
     head.append(link, close);
+    let syncTimer = null;
     const note = document.createElement('textarea');
     note.placeholder = 'One sentence: why you started where you did, what structure you noticed.';
     note.value = rec.note || '';
@@ -284,6 +285,9 @@
       if (!records[rec.id]) return;
       records[rec.id].note = note.value;
       await store.set({ records });
+      // Upload once typing pauses; the background only sends solved records.
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => chrome.runtime.sendMessage({ type: 'syncSheet' }).catch(() => {}), 2000);
     };
     box.append(head, note);
     (document.querySelector('#pageContent') || document.body).prepend(box);

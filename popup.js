@@ -1,6 +1,7 @@
 const store = chrome.storage.local;
 const $ = (id) => document.getElementById(id);
 const checked = (box) => [...box.querySelectorAll('input:checked')].map((c) => c.value);
+const SHEET_PREFIX = 'https://script.google.com/macros/s/';
 const problemUrl = (a) => `https://codeforces.com/problemset/problem/${a.contestId}/${a.index}`;
 
 function addChecks(box, entries) {
@@ -22,12 +23,19 @@ function msg(text, ok) {
 }
 
 async function render() {
-  const { settings: s = {}, detectedUser, active, history: h } = await store.get(['settings', 'detectedUser', 'active', 'history']);
+  const { settings: s = {}, detectedUser, active, history: h, records = {}, sheetStatus: ss } =
+    await store.get(['settings', 'detectedUser', 'active', 'history', 'records', 'sheetStatus']);
   $('handle').value = s.handle || detectedUser || '';
   $('ratingMin').value = s.ratingMin ?? '';
   $('ratingMax').value = s.ratingMax ?? '';
   $('includeUnrated').checked = !!s.includeUnrated;
   $('timerMin').value = s.timerMin ?? 75;
+  $('sheetUrl').value = s.sheetUrl || '';
+  const waiting = CB.unsynced(records).length;
+  $('sheet').textContent = !s.sheetUrl ? ''
+    : ss?.error ? `Sheet upload failed (${ss.error}). ${waiting} waiting; it retries on the next AC or note edit, or when you re-save the URL.`
+    : waiting ? `${waiting} solved problem(s) waiting to upload to the sheet.`
+    : ss ? `Sheet up to date (${new Date(ss.at).toLocaleString()}).` : '';
   for (const c of $('letters').querySelectorAll('input')) c.checked = !!s.letters?.includes(c.value);
   for (const c of $('divisions').querySelectorAll('input')) c.checked = !!s.divisions?.includes(c.value);
   $('idle').hidden = !!active;
@@ -39,15 +47,28 @@ async function render() {
 
 function saveSettings() {
   const num = (id) => ($(id).value === '' ? null : Number($(id).value));
+  let sheetUrl = $('sheetUrl').value.trim();
+  if (sheetUrl && !sheetUrl.startsWith(SHEET_PREFIX)) {
+    msg(`The sheet URL should start with ${SHEET_PREFIX}`);
+    sheetUrl = '';
+  }
   return store.set({
     settings: {
       handle: $('handle').value.trim(), letters: checked($('letters')), divisions: checked($('divisions')),
       ratingMin: num('ratingMin'), ratingMax: num('ratingMax'), includeUnrated: $('includeUnrated').checked,
-      timerMin: Math.max(0, Math.floor(num('timerMin') ?? 75)),
+      timerMin: Math.max(0, Math.floor(num('timerMin') ?? 75)), sheetUrl,
     },
   });
 }
-for (const el of document.querySelectorAll('fieldset input')) el.addEventListener('change', saveSettings);
+for (const el of document.querySelectorAll('fieldset input')) el.addEventListener('change', async () => {
+  await saveSettings();
+  if (el.id !== 'sheetUrl') return;
+  const { settings } = await store.get('settings');
+  if (!settings.sheetUrl) return render();
+  $('sheet').textContent = 'Uploading solved problems…';
+  await chrome.runtime.sendMessage({ type: 'syncSheet' });
+  render();
+});
 
 $('next').onclick = async () => {
   await saveSettings();

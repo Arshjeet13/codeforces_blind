@@ -143,3 +143,21 @@ test('export has every field', () => {
     '- Problem: Div. 1 A = Div. 2 C', '- Rating: not rated yet', '- Time taken: 52:13', '- Result: solved', '- Note: one two', '',
   ].join('\n'));
 });
+
+test('sheetRow formats a solved record for the sheet', () => {
+  const r = { id: '2144D', contestId: 2144, index: 'D', openedAt: 0, endedAt: 5000, outcome: 'solved', note: ' harmonic sum \n' };
+  assert.deepEqual(CB.sheetRow(r), {
+    site: 'codeforces', id: '2144D', endedAt: 5000, note: 'harmonic sum',
+    link: 'https://codeforces.com/contest/2144/problem/D',
+  });
+});
+
+test('unsynced picks solved records whose note changed since upload', () => {
+  const recs = {
+    a: { id: 'a', outcome: 'solved', note: '' },
+    b: { id: 'b', outcome: 'solved', note: 'x', sheetNote: 'x' },
+    c: { id: 'c', outcome: 'solved', note: 'y', sheetNote: 'x' },
+    d: { id: 'd', outcome: 'gave up', note: 'z' },
+  };
+  assert.deepEqual(CB.unsynced(recs).map((r) => r.id), ['a', 'c']);
+});

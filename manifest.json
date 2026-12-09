@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Opens a random unsolved Codeforces problem with its letter, contest, rating and tags hidden.",
   "permissions": ["storage"],
-  "host_permissions": ["https://codeforces.com/*"],
+  "host_permissions": ["https://codeforces.com/*", "https://script.google.com/*", "https://script.googleusercontent.com/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html", "default_title": "Codeforces Blind Practice" },
   "content_scripts": [

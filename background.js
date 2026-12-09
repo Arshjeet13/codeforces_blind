@@ -139,7 +139,55 @@ async function reveal({ id, outcome, endedAt = Date.now() }) {
   const { name, contestId, index, contestName, places, openedAt } = active;
   records[id] = { id, name, contestId, index, contestName, places, rating, openedAt, endedAt, outcome, note: records[id]?.note || '' };
   await set({ records, active: null, lastReveal: id });
+  if (outcome === 'solved') syncSheet();
   return { ok: true };
+}
+
+// ---- Google Sheet ----
+// Sends every solved record whose note changed since its last upload. One sync at a time;
+// a request that arrives mid-sync makes it run once more afterwards.
+let syncing = null;
+let syncAgain = false;
+function syncSheet() {
+  if (syncing) {
+    syncAgain = true;
+    return syncing;
+  }
+  syncing = (async () => {
+    do {
+      syncAgain = false;
+      await syncOnce();
+    } while (syncAgain);
+  })().finally(() => (syncing = null));
+  return syncing;
+}
+
+async function syncOnce() {
+  const { settings } = await get('settings');
+  const sheetUrl = settings?.sheetUrl;
+  if (!sheetUrl) return;
+  const { records = {} } = await get('records');
+  for (const r of CB.unsynced(records)) {
+    try {
+      const res = await fetch(sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(CB.sheetRow(r)),
+        signal: AbortSignal.timeout(30000),
+      });
+      const text = await res.text();
+      if (!res.ok || text.trim() !== 'ok') throw new Error(res.ok ? 'unexpected reply (check the deployment access is "Anyone")' : `HTTP ${res.status}`);
+    } catch (e) {
+      await set({ sheetStatus: { error: e.message, at: Date.now() } });
+      return;
+    }
+    const fresh = (await get('records')).records || {};
+    if (fresh[r.id]) {
+      fresh[r.id].sheetNote = r.note || '';
+      await set({ records: fresh });
+    }
+  }
+  await set({ sheetStatus: { at: Date.now() } });
 }
 
 // Without filters the Div. 2 letter of a shared problem is not known yet. Look it up after opening,
@@ -161,6 +209,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     })),
     check,
     reveal: () => reveal(msg),
+    syncSheet: () => syncSheet().then(() => ({ ok: true })),
   };
   const h = handlers[msg.type];
   if (!h) return false;
