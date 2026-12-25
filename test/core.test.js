@@ -145,9 +145,9 @@ test('export has every field', () => {
 });
 
 test('sheetRow formats a solved record for the sheet', () => {
-  const r = { id: '2144D', contestId: 2144, index: 'D', openedAt: 0, endedAt: 5000, outcome: 'solved', note: ' harmonic sum \n' };
+  const r = { id: '2144D', contestId: 2144, index: 'D', rating: 1700, openedAt: 0, endedAt: 5000, outcome: 'solved', note: ' harmonic sum \n' };
   assert.deepEqual(CB.sheetRow(r), {
-    site: 'codeforces', id: '2144D', endedAt: 5000, note: 'harmonic sum',
+    site: 'codeforces', id: '2144D', rating: 1700, endedAt: 5000, note: 'harmonic sum',
     link: 'https://codeforces.com/contest/2144/problem/D',
   });
 });

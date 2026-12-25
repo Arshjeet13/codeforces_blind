@@ -62,12 +62,17 @@ blind it is: if you only allow 1800-rated Ds, you already know what you are gett
 
 After each AC the extension adds a row to the first tab of your sheet, in these columns:
 
-| Date | Problem | Problem Link | Solved on your own | Learnings | General ideas |
-| --- | --- | --- | --- | --- | --- |
-| date of the AC | `codeforces` | link (filled green) | `Yes` | your note | left for you |
+| Date | Problem | Problem Link | Rating | Solved on your own | Learnings | General ideas |
+| --- | --- | --- | --- | --- | --- | --- |
+| date of the AC | `codeforces` | link (filled green) | rating, coloured by rank | `Yes` | your note | left for you |
 
 When you edit the note, only that problem's Learnings cell is updated, so anything you change by hand
-stays. Problems you gave up on are not logged. Solves from before you set this up are uploaded the first
+stays. AtCoder rows use the AtCoder Problems difficulty and AtCoder colours; Codeforces rows use the
+problem rating and Codeforces rank colours.
+
+To colour the ratings already in the sheet and fill in missing ones (older rows, or Codeforces problems
+rated after you solved them), open the Apps Script editor, pick `fillRatings` in the function list and click **Run**. You can
+also add a daily trigger for it under **Triggers** (the clock icon). Problems you gave up on are not logged. Solves from before you set this up are uploaded the first
 time. The [AtCoder version](https://github.com/Arshjeet13/atcoder_blind) can log to the same sheet
 with the same web app URL. If your sheet uses different columns, change the `appendRow` line in `sheets/Code.gs`.
 

@@ -166,8 +166,10 @@ async function syncOnce() {
   const { settings } = await get('settings');
   const sheetUrl = settings?.sheetUrl;
   if (!sheetUrl) return;
-  const { records = {} } = await get('records');
+  const { records = {}, data } = await get(['records', 'data']);
   for (const r of CB.unsynced(records)) {
+    // Ratings often show up after the reveal, so take the latest one we have.
+    r.rating ??= data?.problems.find((p) => `${p.contestId}${p.index}` === r.id)?.rating ?? null;
     try {
       const res = await fetch(sheetUrl, {
         method: 'POST',
