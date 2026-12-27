@@ -42,7 +42,7 @@ function doPost(e) {
       sheet.getRange(row, NOTE_COL).setWrap(true);
     }
     const cell = sheet.getRange(row, RATING_COL);
-    if (typeof r.rating === 'number' && cell.getValue() === '') writeRating(cell, r.rating, r.site || 'atcoder');
+    if (typeof r.rating === 'number' && asRating(cell.getValue()) === '') writeRating(cell, r.rating, r.site || 'atcoder');
   } finally {
     lock.releaseLock();
   }
@@ -53,7 +53,7 @@ function fillRatings() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   const last = sheet.getLastRow();
   const links = sheet.getRange(1, LINK_COL, last, 1).getValues().map((v) => String(v[0]).trim());
-  const ratings = sheet.getRange(1, RATING_COL, last, 1).getValues().map((v) => v[0]);
+  const ratings = sheet.getRange(1, RATING_COL, last, 1).getValues().map((v) => asRating(v[0]));
   let cf = null;
   let ac = null;
   let filled = 0;
@@ -78,6 +78,13 @@ function fillRatings() {
     filled++;
   }
   Logger.log(`Filled ${filled} rating(s).`);
+}
+
+// A rating cell as a number, '' if it only holds spaces, or the text itself otherwise (then left alone).
+function asRating(v) {
+  const t = String(v).trim();
+  if (t === '') return '';
+  return /^\d+$/.test(t) ? Number(t) : t;
 }
 
 function parseLink(link) {
