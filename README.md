@@ -96,6 +96,9 @@ retries the next time you solve a problem or edit a note.
 - A Div. 1 / Div. 2 pair counts as one contest. A problem shared by both matches under either letter,
   and the reveal shows both, like "Div. 1 A = Div. 2 C".
 - Within a batch the pick is random.
+- The popup shows a progress bar for the batch you are on: which contests it spans and how many of its
+  problems that match your filters you have solved. It is worked out each time you click **Next blind
+  problem**, so after changing filters it updates on the next problem.
 - Problems you give up on come back once nothing else is left in their batch.
 - Problems you solved outside the extension are skipped too. Your submissions are checked every time
   you click **Next blind problem**.

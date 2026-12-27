@@ -83,6 +83,9 @@ async function loadDiv2(contestId) {
 
 let nextInFlight = null;
 
+// The popup uses this to tell when the stored progress was made with other filters.
+const filterKey = (s) => JSON.stringify([s.divisions ?? [], s.letters ?? [], s.ratingMin ?? null, s.ratingMax ?? null, !!s.includeUnrated]);
+
 async function nextProblem() {
   const { active, settings, records = {}, div2Letters = {} } = await get(['active', 'settings', 'records', 'div2Letters']);
   if (active) return { error: 'A blind problem is already active.' };
@@ -105,7 +108,10 @@ async function nextProblem() {
     isGivenUp: (p) => records[idOf(p)]?.outcome === 'gave up',
     div2Letters, loadDiv2, rand: Math.random,
   });
-  if (!pick) return { error: 'No unsolved problems match your filters.' };
+  if (!pick) {
+    await set({ progress: { complete: true, filterKey: filterKey(s) } });
+    return { error: 'No unsolved problems match your filters.' };
+  }
 
   const p = pick.problem;
   await set({
@@ -114,7 +120,7 @@ async function nextProblem() {
       contestName: pick.round.contests.find((c) => c.id === p.contestId).name, places: pick.places,
       div2Id: CB.div2Of(pick.round)?.id ?? null, openedAt: Date.now(), timerMin: s.timerMin,
     },
-    materials: null, lastReveal: null,
+    materials: null, lastReveal: null, progress: { ...pick.progress, filterKey: filterKey(s) },
   });
   await chrome.tabs.create({ url: `${SITE}/problemset/problem/${p.contestId}/${p.index}` });
   return { ok: true };

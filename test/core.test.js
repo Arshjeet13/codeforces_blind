@@ -161,3 +161,20 @@ test('unsynced picks solved records whose note changed since upload', () => {
   };
   assert.deepEqual(CB.unsynced(recs).map((r) => r.id), ['a', 'c']);
 });
+
+test('pickProblem reports progress for the batch it picks from', async () => {
+  const firstBatch = rounds.slice(0, 30);
+  const solvedRound = firstBatch[0];
+  const res = await pick({}, { isSolved: (p, r) => r === solvedRound });
+  const total = firstBatch.reduce((n, r) => n + r.problems.length, 0);
+  assert.equal(res.progress.number, 1);
+  assert.equal(res.progress.ids.length, total);
+  assert.equal(res.progress.doneIds.length, solvedRound.problems.length);
+  const ids = firstBatch.flatMap((r) => r.contests.map((c) => c.id));
+  assert.equal(res.progress.newest, Math.max(...ids));
+  assert.equal(res.progress.oldest, Math.min(...ids));
+  // Once the first batch is all solved, progress moves to batch 2.
+  const next = await pick({}, { isSolved: (p, r) => firstBatch.includes(r) });
+  assert.equal(next.progress.number, 2);
+  assert.equal(next.progress.doneIds.length, 0);
+});

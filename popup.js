@@ -23,8 +23,8 @@ function msg(text, ok) {
 }
 
 async function render() {
-  const { settings: s = {}, detectedUser, active, history: h, records = {}, sheetStatus: ss } =
-    await store.get(['settings', 'detectedUser', 'active', 'history', 'records', 'sheetStatus']);
+  const { settings: s = {}, detectedUser, active, history: h, records = {}, sheetStatus: ss, progress } =
+    await store.get(['settings', 'detectedUser', 'active', 'history', 'records', 'sheetStatus', 'progress']);
   $('handle').value = s.handle || detectedUser || '';
   $('ratingMin').value = s.ratingMin ?? '';
   $('ratingMax').value = s.ratingMax ?? '';
@@ -38,11 +38,33 @@ async function render() {
     : ss ? `Sheet up to date (${new Date(ss.at).toLocaleString()}).` : '';
   for (const c of $('letters').querySelectorAll('input')) c.checked = !!s.letters?.includes(c.value);
   for (const c of $('divisions').querySelectorAll('input')) c.checked = !!s.divisions?.includes(c.value);
+  renderProgress(progress, records, s);
   $('idle').hidden = !!active;
   $('busy').hidden = !active;
   $('history').textContent = h
     ? `${h.user}: ${h.solved.length} solved, updated ${new Date(h.updatedAt).toLocaleString()}.`
     : 'History not loaded yet (loads on first "Next").';
+}
+
+// Progress is worked out when a problem is picked; solves since then are added from the records.
+function renderProgress(p, records, s) {
+  $('progress').hidden = !p;
+  if (!p) return;
+  const key = JSON.stringify([s.divisions ?? [], s.letters ?? [], s.ratingMin ?? null, s.ratingMax ?? null, !!s.includeUnrated]);
+  const stale = p.filterKey !== key ? ' (filters changed; updates on the next problem)' : '';
+  if (p.complete) {
+    $('progressText').textContent = 'Every batch is done for these filters!' + stale;
+    $('progressBar').max = 1;
+    $('progressBar').value = 1;
+    return;
+  }
+  const done = new Set(p.doneIds);
+  for (const id of p.ids) if (records[id]?.outcome === 'solved') done.add(id);
+  const givenUp = p.ids.filter((id) => !done.has(id) && records[id]?.outcome === 'gave up').length;
+  const gave = givenUp ? `, ${givenUp} given up` : '';
+  $('progressText').textContent = `Batch ${p.number} (contests ${p.oldest} to ${p.newest}): ${done.size}/${p.ids.length} solved${gave}${stale}`;
+  $('progressBar').max = p.ids.length;
+  $('progressBar').value = done.size;
 }
 
 function saveSettings() {
@@ -62,7 +84,7 @@ function saveSettings() {
 }
 for (const el of document.querySelectorAll('fieldset input')) el.addEventListener('change', async () => {
   await saveSettings();
-  if (el.id !== 'sheetUrl') return;
+  if (el.id !== 'sheetUrl') return render();
   const { settings } = await store.get('settings');
   if (!settings.sheetUrl) return render();
   $('sheet').textContent = 'Uploading solved problems…';
